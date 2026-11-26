@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   updatebuntu:
-    image: updatebuntu:latest
+    image: ghcr.io/richrdj/updatebuntu:latest
     ports:
       - "8080:5000"
     volumes:

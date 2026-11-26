@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Updatebuntu</title>
+    <style>
+        :root {
+            --bg-primary: #0f1117;
+            --bg-secondary: #1a1d2e;
+            --bg-card: #1e2235;
+            --bg-hover: #252a40;
+            --bg-input: #161829;
+            --border: #2a2f45;
+            --text-primary: #e4e6f0;
+            --text-secondary: #8b8fa3;
+            --text-muted: #5c6078;
+            --accent: #6c5ce7;
+            --accent-light: #a29bfe;
+            --green: #00b894;
+            --green-bg: rgba(0, 184, 148, 0.12);
+            --yellow: #fdcb6e;
+            --yellow-bg: rgba(253, 203, 110, 0.12);
+            --red: #e17055;
+            --red-bg: rgba(225, 112, 85, 0.12);
+            --blue: #74b9ff;
+            --blue-bg: rgba(116, 185, 255, 0.12);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { display: flex; align-items: center; gap: 0.75rem; }
+        .logo svg { width: 32px; height: 32px; }
+        .logo h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent-light), var(--blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header-actions { display: flex; gap: 0.75rem; align-items: center; }
+        .scan-time { font-size: 0.8rem; color: var(--text-muted); }
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-light); }
+        .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid rgba(225,112,85,0.3); }
+        .btn-danger:hover { background: rgba(225,112,85,0.25); }
+        .btn-success { background: var(--green-bg); color: var(--green); border: 1px solid rgba(0,184,148,0.3); }
+        .btn-success:hover { background: rgba(0,184,148,0.25); }
+        .btn-ghost { background: var(--bg-primary); color: var(--text-secondary); border: 1px solid var(--border); }
+        .btn-ghost:hover { background: var(--bg-hover); color: var(--text-primary); }
+        .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .main { padding: 1.5rem 2rem; max-width: 1600px; margin: 0 auto; }
+        .nav {
+            display: flex;
+            gap: 0;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-item {
+            padding: 0.75rem 1.25rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .nav-item:hover { color: var(--text-primary); }
+        .nav-item.active { color: var(--accent-light); border-bottom-color: var(--accent); }
+        .summary-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .summary-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .summary-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+        }
+        .summary-icon.green { background: var(--green-bg); color: var(--green); }
+        .summary-icon.red { background: var(--red-bg); color: var(--red); }
+        .summary-icon.yellow { background: var(--yellow-bg); color: var(--yellow); }
+        .summary-icon.blue { background: var(--blue-bg); color: var(--blue); }
+        .summary-text h3 { font-size: 1.5rem; font-weight: 700; line-height: 1; }
+        .summary-text p { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem; }
+        .server-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+            gap: 1.25rem;
+        }
+        .server-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+        .server-card:hover { border-color: var(--accent); }
+        .card-header {
+            padding: 1rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+        .card-title { display: flex; align-items: center; gap: 0.75rem; }
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .status-dot.online { background: var(--green); box-shadow: 0 0 8px rgba(0,184,148,0.5); }
+        .status-dot.offline { background: var(--red); box-shadow: 0 0 8px rgba(225,112,85,0.5); }
+        .card-title h3 { font-size: 1rem; font-weight: 600; }
+        .card-title .host { font-size: 0.8rem; color: var(--text-muted); font-family: 'SF Mono','Fira Code',monospace; }
+        .card-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .badge { padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.7rem; font-weight: 600; }
+        .badge-green { background: var(--green-bg); color: var(--green); }
+        .badge-yellow { background: var(--yellow-bg); color: var(--yellow); }
+        .badge-red { background: var(--red-bg); color: var(--red); }
+        .badge-blue { background: var(--blue-bg); color: var(--blue); }
+        .card-body { padding: 1.25rem; }
+        .info-row { display: flex; justify-content: space-between; padding: 0.4rem 0; font-size: 0.85rem; }
+        .info-label { color: var(--text-secondary); }
+        .info-value { font-weight: 500; font-family: 'SF Mono','Fira Code',monospace; font-size: 0.8rem; }
+        .progress-bar { width: 100%; height: 6px; background: var(--bg-primary); border-radius: 3px; overflow: hidden; margin-top: 0.3rem; }
+        .progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+        .progress-fill.low { background: var(--green); }
+        .progress-fill.medium { background: var(--yellow); }
+        .progress-fill.high { background: var(--red); }
+        .section-title {
+            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;
+            color: var(--text-muted); margin: 1rem 0 0.5rem;
+            padding-top: 0.75rem; border-top: 1px solid var(--border);
+        }
+        .port-list, .update-list, .docker-list, .service-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .port-tag, .service-tag {
+            padding: 0.2rem 0.5rem; background: var(--bg-primary);
+            border: 1px solid var(--border); border-radius: 6px;
+            font-size: 0.75rem; font-family: 'SF Mono','Fira Code',monospace;
+        }
+        .update-tag { padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.75rem; font-family: 'SF Mono','Fira Code',monospace; }
+        .update-tag.security { background: var(--red-bg); color: var(--red); border: 1px solid rgba(225,112,85,0.3); }
+        .update-tag.regular { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(116,185,255,0.3); }
+        .docker-item {
+            display: flex; align-items: center; gap: 0.5rem;
+            padding: 0.3rem 0.6rem; background: var(--bg-primary);
+            border: 1px solid var(--border); border-radius: 6px; font-size: 0.75rem;
+        }
+        .docker-status { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+        .card-footer {
+            padding: 0.75rem 1.25rem; border-top: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .card-footer .time { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* Forms */
+        .form-group { margin-bottom: 1rem; }
+        .form-label { display: block; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.4rem; font-weight: 500; }
+        .form-input {
+            width: 100%; padding: 0.6rem 0.8rem;
+            background: var(--bg-input); border: 1px solid var(--border);
+            border-radius: 8px; color: var(--text-primary);
+            font-size: 0.85rem; font-family: inherit;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus { outline: none; border-color: var(--accent); }
+        .form-input::placeholder { color: var(--text-muted); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .form-row-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem; }
+        select.form-input { cursor: pointer; }
+        .form-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+        /* Settings page */
+        .settings-layout { display: grid; grid-template-columns: 280px 1fr; gap: 1.5rem; }
+        .settings-nav { display: flex; flex-direction: column; gap: 0.25rem; }
+        .settings-nav-item {
+            padding: 0.6rem 1rem; border-radius: 8px; font-size: 0.85rem;
+            color: var(--text-secondary); cursor: pointer; transition: all 0.2s;
+        }
+        .settings-nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+        .settings-nav-item.active { background: var(--accent); color: white; }
+        .settings-panel {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1.5rem;
+        }
+        .settings-panel h2 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+        .settings-panel .desc { color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.5rem; }
+
+        /* Server list in settings */
+        .server-list-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: 8px;
+            margin-bottom: 0.5rem; transition: background 0.2s;
+        }
+        .server-list-item:hover { background: var(--bg-hover); }
+        .server-list-info { display: flex; align-items: center; gap: 0.75rem; }
+        .server-list-info .name { font-weight: 600; font-size: 0.9rem; }
+        .server-list-info .detail { font-size: 0.8rem; color: var(--text-muted); font-family: monospace; }
+        .server-list-actions { display: flex; gap: 0.5rem; }
+
+        /* Loading */
+        .loading { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem; gap: 1rem; }
+        .spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading p { color: var(--text-secondary); font-size: 0.9rem; }
+        .empty-state { text-align: center; padding: 4rem 2rem; }
+        .empty-state h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+        .empty-state p { color: var(--text-secondary); max-width: 500px; margin: 0 auto; line-height: 1.6; }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 2rem; right: 2rem;
+            padding: 0.75rem 1.25rem; background: var(--bg-card);
+            border: 1px solid var(--border); border-radius: 10px;
+            font-size: 0.85rem; z-index: 200;
+            transform: translateY(100px); opacity: 0; transition: all 0.3s ease;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 300; backdrop-filter: blur(4px);
+        }
+        .modal {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 2rem; max-width: 550px; width: 90%;
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal h2 { margin-bottom: 0.5rem; }
+        .modal .desc { color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 0.9rem; }
+        .modal-actions { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem; }
+        .log-output {
+            background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px;
+            padding: 1rem; margin-top: 1rem; font-family: 'SF Mono','Fira Code',monospace;
+            font-size: 0.8rem; max-height: 300px; overflow-y: auto;
+            white-space: pre-wrap; color: var(--green);
+        }
+        .test-result { padding: 0.75rem; border-radius: 8px; margin-top: 0.75rem; font-size: 0.85rem; }
+        .test-result.success { background: var(--green-bg); color: var(--green); border: 1px solid rgba(0,184,148,0.3); }
+        .test-result.fail { background: var(--red-bg); color: var(--red); border: 1px solid rgba(225,112,85,0.3); }
+
+        @media (max-width: 1024px) {
+            .settings-layout { grid-template-columns: 1fr; }
+            .settings-nav { flex-direction: row; flex-wrap: wrap; }
+        }
+        @media (max-width: 768px) {
+            .header { padding: 1rem; }
+            .main { padding: 1rem; }
+            .server-grid { grid-template-columns: 1fr; }
+            .summary-bar { grid-template-columns: repeat(2, 1fr); }
+            .form-row, .form-row-3 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="32" height="32" rx="8" fill="#6c5ce7" fill-opacity="0.15"/>
+                <path d="M16 6C10.477 6 6 10.477 6 16s4.477 10 10 10 10-4.477 10-10S21.523 6 16 6z" stroke="#6c5ce7" stroke-width="1.5"/>
+                <circle cx="16" cy="16" r="3" fill="#a29bfe"/>
+                <path d="M16 9v2M16 21v2M9 16h2M21 16h2" stroke="#a29bfe" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <h1>Updatebuntu</h1>
+        </div>
+        <div class="header-actions">
+            <span class="scan-time" id="scanTime"></span>
+            <button class="btn btn-primary" onclick="refreshAll()" id="refreshBtn">Scan servers</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="nav" id="mainNav">
+            <div class="nav-item active" data-page="dashboard" onclick="switchPage('dashboard')">Dashboard</div>
+            <div class="nav-item" data-page="updates" onclick="switchPage('updates')">Updates</div>
+            <div class="nav-item" data-page="ports" onclick="switchPage('ports')">Open poorten</div>
+            <div class="nav-item" data-page="docker" onclick="switchPage('docker')">Docker</div>
+            <div class="nav-item" data-page="settings" onclick="switchPage('settings')">Instellingen</div>
+        </div>
+        <div id="summaryBar" class="summary-bar" style="display: none;"></div>
+        <div id="content"></div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <div id="modal" style="display:none;"></div>
+
+    <script>
+    let servers = [];
+    let serverConfigs = [];
+    let appSettings = {};
+    let currentPage = 'dashboard';
+    let settingsSection = 'servers';
+    let scanTimer = null;
+
+    async function init() {
+        await Promise.all([loadSettings(), loadServerConfigs()]);
+        await refreshAll();
+        setupAutoRefresh();
+    }
+
+    async function loadSettings() {
+        try {
+            const r = await fetch('/api/settings');
+            appSettings = await r.json();
+        } catch(e) {}
+    }
+
+    async function loadServerConfigs() {
+        try {
+            const r = await fetch('/api/servers');
+            serverConfigs = await r.json();
+        } catch(e) {}
+    }
+
+    function setupAutoRefresh() {
+        if (scanTimer) clearInterval(scanTimer);
+        const interval = (appSettings.scan_interval || 300) * 1000;
+        scanTimer = setInterval(refreshAll, interval);
+    }
+
+    async function refreshAll() {
+        const btn = document.getElementById('refreshBtn');
+        btn.disabled = true;
+        btn.textContent = 'Scannen...';
+        if (currentPage === 'dashboard' && !servers.length) {
+            document.getElementById('content').innerHTML = '<div class="loading"><div class="spinner"></div><p>Servers scannen...</p></div>';
+        }
+        try {
+            const res = await fetch('/api/scan');
+            servers = await res.json();
+            renderPage();
+            document.getElementById('scanTime').textContent = `Laatste scan: ${new Date().toLocaleTimeString('nl-NL')}`;
+        } catch(e) {
+            if (currentPage === 'dashboard') {
+                document.getElementById('content').innerHTML = `<div class="empty-state"><h2>Fout bij scannen</h2><p>${esc(e.message)}</p></div>`;
+            }
+        }
+        btn.disabled = false;
+        btn.textContent = 'Scan servers';
+    }
+
+    function switchPage(page) {
+        currentPage = page;
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+        const summary = document.getElementById('summaryBar');
+        summary.style.display = (page === 'settings') ? 'none' : 'grid';
+        renderPage();
+    }
+
+    function renderPage() {
+        if (currentPage !== 'settings') renderSummary();
+        switch(currentPage) {
+            case 'dashboard': renderDashboard(); break;
+            case 'updates': renderUpdates(); break;
+            case 'ports': renderPorts(); break;
+            case 'docker': renderDocker(); break;
+            case 'settings': renderSettings(); break;
+        }
+    }
+
+    function renderSummary() {
+        const online = servers.filter(s => s.status === 'online').length;
+        const offline = servers.length - online;
+        const totalUp = servers.reduce((a,s) => a + s.pending_updates, 0);
+        const secUp = servers.reduce((a,s) => a + s.security_updates, 0);
+        const reboots = servers.filter(s => s.reboot_required).length;
+        const bar = document.getElementById('summaryBar');
+        if (!servers.length) { bar.style.display = 'none'; return; }
+        bar.style.display = 'grid';
+        bar.innerHTML = `
+            <div class="summary-card"><div class="summary-icon green">&#9679;</div><div class="summary-text"><h3>${online}</h3><p>Online</p></div></div>
+            ${offline ? `<div class="summary-card"><div class="summary-icon red">&#9679;</div><div class="summary-text"><h3>${offline}</h3><p>Offline</p></div></div>` : ''}
+            <div class="summary-card"><div class="summary-icon ${totalUp ? 'yellow' : 'green'}">&#8635;</div><div class="summary-text"><h3>${totalUp}</h3><p>Beschikbare updates</p></div></div>
+            <div class="summary-card"><div class="summary-icon ${secUp ? 'red' : 'green'}">&#9888;</div><div class="summary-text"><h3>${secUp}</h3><p>Security updates</p></div></div>
+            ${reboots ? `<div class="summary-card"><div class="summary-icon red">&#8634;</div><div class="summary-text"><h3>${reboots}</h3><p>Reboot nodig</p></div></div>` : ''}`;
+    }
+
+    function pClass(pct) { return pct < 60 ? 'low' : pct < 85 ? 'medium' : 'high'; }
+
+    function renderDashboard() {
+        if (!servers.length && !serverConfigs.length) {
+            document.getElementById('content').innerHTML = `
+                <div class="empty-state">
+                    <h2>Welkom bij Updatebuntu</h2>
+                    <p>Voeg je eerste server toe via Instellingen om te beginnen.</p>
+                    <button class="btn btn-primary" style="margin-top:1rem" onclick="switchPage('settings')">Server toevoegen</button>
+                </div>`;
+            return;
+        }
+        if (!servers.length) {
+            document.getElementById('content').innerHTML = '<div class="loading"><div class="spinner"></div><p>Servers scannen...</p></div>';
+            return;
+        }
+        document.getElementById('content').innerHTML = `<div class="server-grid">${servers.map(s => serverCard(s)).join('')}</div>`;
+    }
+
+    function serverCard(s) {
+        if (s.status !== 'online') {
+            return `<div class="server-card">
+                <div class="card-header">
+                    <div class="card-title"><div class="status-dot offline"></div><div><h3>${esc(s.name)}</h3><span class="host">${esc(s.host)}</span></div></div>
+                </div>
+                <div class="card-body"><p style="color:var(--red);font-size:0.85rem">${esc(s.error || 'Kan geen verbinding maken')}</p></div>
+                <div class="card-footer"><span class="time">${esc(s.last_scan)}</span><button class="btn btn-ghost btn-sm" onclick="rescan('${esc(s.name)}')">Retry</button></div>
+            </div>`;
+        }
+        return `<div class="server-card">
+            <div class="card-header">
+                <div class="card-title"><div class="status-dot online"></div><div><h3>${esc(s.name)}</h3><span class="host">${esc(s.host)}</span></div></div>
+                <div class="card-badges">
+                    ${s.reboot_required ? '<span class="badge badge-red">Reboot nodig</span>' : ''}
+                    ${s.security_updates > 0 ? `<span class="badge badge-red">${s.security_updates} security</span>` : ''}
+                    ${s.pending_updates > 0 ? `<span class="badge badge-yellow">${s.pending_updates} updates</span>` : '<span class="badge badge-green">Up to date</span>'}
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="info-row"><span class="info-label">OS</span><span class="info-value">${esc(s.ubuntu_version)}</span></div>
+                <div class="info-row"><span class="info-label">Kernel</span><span class="info-value">${esc(s.kernel)}</span></div>
+                <div class="info-row"><span class="info-label">Uptime</span><span class="info-value">${esc(s.uptime)}</span></div>
+                <div class="info-row"><span class="info-label">Load</span><span class="info-value">${esc(s.load_average)}</span></div>
+                <div class="info-row"><span class="info-label">CPU</span><span class="info-value">${s.cpu_usage}%</span></div>
+                <div class="progress-bar"><div class="progress-fill ${pClass(s.cpu_usage)}" style="width:${s.cpu_usage}%"></div></div>
+                <div class="info-row" style="margin-top:0.5rem"><span class="info-label">Geheugen</span><span class="info-value">${esc(s.memory_used)} / ${esc(s.memory_total)} (${s.memory_percent}%)</span></div>
+                <div class="progress-bar"><div class="progress-fill ${pClass(s.memory_percent)}" style="width:${s.memory_percent}%"></div></div>
+                ${s.disk_usage.length ? `<div class="section-title">Schijven</div>${s.disk_usage.map(d => `
+                    <div class="info-row"><span class="info-label">${esc(d.mount)}</span><span class="info-value">${esc(d.used)} / ${esc(d.size)} (${esc(d.percent)})</span></div>
+                    <div class="progress-bar"><div class="progress-fill ${pClass(parseInt(d.percent))}" style="width:${parseInt(d.percent)}%"></div></div>
+                `).join('')}` : ''}
+                ${s.open_ports.length ? `<div class="section-title">Open poorten (top 8)</div><div class="port-list">${s.open_ports.slice(0,8).map(p => `<span class="port-tag">${esc(p.address)}${p.process ? ' ('+esc(p.process)+')' : ''}</span>`).join('')}${s.open_ports.length > 8 ? `<span class="port-tag">+${s.open_ports.length-8} meer</span>` : ''}</div>` : ''}
+                ${s.docker_containers.length ? `<div class="section-title">Docker containers</div><div class="docker-list">${s.docker_containers.map(c => `<div class="docker-item"><div class="docker-status"></div><span>${esc(c.name)}</span></div>`).join('')}</div>` : ''}
+                ${s.logged_in_users.length ? `<div class="section-title">Ingelogde gebruikers</div><div class="service-list">${s.logged_in_users.map(u => `<span class="service-tag">${esc(u)}</span>`).join('')}</div>` : ''}
+            </div>
+            <div class="card-footer">
+                <span class="time">Gescand: ${esc(s.last_scan)}</span>
+                <div style="display:flex;gap:0.5rem">
+                    ${s.pending_updates > 0 ? `<button class="btn btn-danger btn-sm" onclick="confirmUpdate('${escAttr(s.name)}',false)">Alles updaten</button>${s.security_updates > 0 ? `<button class="btn btn-success btn-sm" onclick="confirmUpdate('${escAttr(s.name)}',true)">Security only</button>` : ''}` : ''}
+                    <button class="btn btn-ghost btn-sm" onclick="rescan('${escAttr(s.name)}')">Rescan</button>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    function renderUpdates() {
+        const wu = servers.filter(s => s.pending_updates > 0);
+        if (!wu.length) { document.getElementById('content').innerHTML = '<div class="empty-state"><h2>Alle servers zijn up to date!</h2></div>'; return; }
+        document.getElementById('content').innerHTML = `
+            <div style="margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center">
+                <h2 style="font-size:1.1rem">Beschikbare updates</h2>
+                <button class="btn btn-danger" onclick="confirmUpdateAll()">Alle servers updaten</button>
+            </div>
+            <div class="server-grid">${wu.map(s => `
+                <div class="server-card">
+                    <div class="card-header">
+                        <div class="card-title"><div class="status-dot online"></div><h3>${esc(s.name)}</h3></div>
+                        <div style="display:flex;gap:0.5rem">
+                            <button class="btn btn-danger btn-sm" onclick="confirmUpdate('${escAttr(s.name)}',false)">Update all</button>
+                            ${s.security_updates > 0 ? `<button class="btn btn-success btn-sm" onclick="confirmUpdate('${escAttr(s.name)}',true)">Security only</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="card-body"><div class="update-list">
+                        ${s.update_list.map(u => `<span class="update-tag ${u.security?'security':'regular'}">${esc(u.package)}</span>`).join('')}
+                        ${s.pending_updates > s.update_list.length ? `<span class="update-tag regular">+${s.pending_updates - s.update_list.length} meer</span>` : ''}
+                    </div></div>
+                </div>
+            `).join('')}</div>`;
+    }
+
+    function renderPorts() {
+        document.getElementById('content').innerHTML = `<div class="server-grid">${servers.filter(s => s.status==='online').map(s => `
+            <div class="server-card">
+                <div class="card-header">
+                    <div class="card-title"><div class="status-dot online"></div><h3>${esc(s.name)}</h3></div>
+                    <span class="badge badge-blue">${s.open_ports.length} poorten</span>
+                </div>
+                <div class="card-body">
+                    ${s.open_ports.length ? `<table style="width:100%;font-size:0.8rem;border-collapse:collapse">
+                        <tr style="color:var(--text-muted);text-align:left"><th style="padding:0.3rem 0">Adres</th><th style="padding:0.3rem 0">Proces</th></tr>
+                        ${s.open_ports.map(p => `<tr><td style="padding:0.3rem 0;font-family:monospace">${esc(p.address)}</td><td style="padding:0.3rem 0">${esc(p.process)||'-'}</td></tr>`).join('')}
+                    </table>` : '<p style="color:var(--text-muted)">Geen open poorten gevonden</p>'}
+                </div>
+            </div>
+        `).join('')}</div>`;
+    }
+
+    function renderDocker() {
+        const wd = servers.filter(s => s.docker_containers.length > 0);
+        if (!wd.length) { document.getElementById('content').innerHTML = '<div class="empty-state"><h2>Geen Docker containers gevonden</h2></div>'; return; }
+        document.getElementById('content').innerHTML = `<div class="server-grid">${wd.map(s => `
+            <div class="server-card">
+                <div class="card-header">
+                    <div class="card-title"><div class="status-dot online"></div><h3>${esc(s.name)}</h3></div>
+                    <span class="badge badge-blue">${s.docker_containers.length} containers</span>
+                </div>
+                <div class="card-body"><table style="width:100%;font-size:0.8rem;border-collapse:collapse">
+                    <tr style="color:var(--text-muted);text-align:left"><th style="padding:0.3rem 0">Naam</th><th>Image</th><th>Status</th></tr>
+                    ${s.docker_containers.map(c => `<tr><td style="padding:0.3rem 0;font-weight:500">${esc(c.name)}</td><td style="font-family:monospace;font-size:0.75rem">${esc(c.image)}</td><td style="color:var(--green)">${esc(c.status)}</td></tr>`).join('')}
+                </table></div>
+            </div>
+        `).join('')}</div>`;
+    }
+
+    /* ===== SETTINGS ===== */
+    function renderSettings() {
+        document.getElementById('content').innerHTML = `
+            <div class="settings-layout">
+                <div class="settings-nav">
+                    <div class="settings-nav-item ${settingsSection==='servers'?'active':''}" onclick="settingsSection='servers';renderSettings()">Servers beheren</div>
+                    <div class="settings-nav-item ${settingsSection==='add'?'active':''}" onclick="settingsSection='add';renderSettings()">Server toevoegen</div>
+                    <div class="settings-nav-item ${settingsSection==='general'?'active':''}" onclick="settingsSection='general';renderSettings()">Algemeen</div>
+                    <div class="settings-nav-item ${settingsSection==='ssh'?'active':''}" onclick="settingsSection='ssh';renderSettings()">SSH sleutels</div>
+                </div>
+                <div class="settings-panel" id="settingsContent"></div>
+            </div>`;
+        switch(settingsSection) {
+            case 'servers': renderSettingsServers(); break;
+            case 'add': renderSettingsAdd(); break;
+            case 'general': renderSettingsGeneral(); break;
+            case 'ssh': renderSettingsSSH(); break;
+        }
+    }
+
+    function renderSettingsServers() {
+        const el = document.getElementById('settingsContent');
+        if (!serverConfigs.length) {
+            el.innerHTML = `<h2>Servers beheren</h2><p class="desc">Je hebt nog geen servers. Voeg er een toe!</p>
+                <button class="btn btn-primary" onclick="settingsSection='add';renderSettings()">Server toevoegen</button>`;
+            return;
+        }
+        el.innerHTML = `<h2>Servers beheren</h2><p class="desc">${serverConfigs.length} server(s) geconfigureerd</p>
+            <div id="serverList">${serverConfigs.map(s => `
+                <div class="server-list-item">
+                    <div class="server-list-info">
+                        <div class="status-dot ${(servers.find(x=>x.name===s.name)||{}).status==='online'?'online':'offline'}" style="width:8px;height:8px"></div>
+                        <div><div class="name">${esc(s.name)}</div><div class="detail">${esc(s.user||'root')}@${esc(s.host)}:${s.port||22}</div></div>
+                    </div>
+                    <div class="server-list-actions">
+                        <button class="btn btn-ghost btn-sm" onclick="editServer('${escAttr(s.name)}')">Bewerken</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteServer('${escAttr(s.name)}')">Verwijderen</button>
+                    </div>
+                </div>
+            `).join('')}</div>`;
+    }
+
+    function renderSettingsAdd(existing) {
+        const s = existing || {};
+        const isEdit = !!existing;
+        const el = document.getElementById('settingsContent');
+        el.innerHTML = `
+            <h2>${isEdit ? 'Server bewerken' : 'Server toevoegen'}</h2>
+            <p class="desc">${isEdit ? 'Pas de instellingen aan voor deze server.' : 'Vul de gegevens in van je Ubuntu server.'}</p>
+            <form onsubmit="saveServer(event, ${isEdit ? `'${escAttr(s.name)}'` : 'null'})">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Naam</label>
+                        <input class="form-input" id="f_name" placeholder="bijv. Homeserver" value="${esc(s.name||'')}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Host / IP</label>
+                        <input class="form-input" id="f_host" placeholder="192.168.1.100" value="${esc(s.host||'')}" required>
+                    </div>
+                </div>
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label class="form-label">Gebruiker</label>
+                        <input class="form-input" id="f_user" placeholder="root" value="${esc(s.user||'root')}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Poort</label>
+                        <input class="form-input" id="f_port" type="number" placeholder="22" value="${s.port||22}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Authenticatie</label>
+                        <select class="form-input" id="f_auth" onchange="toggleAuthFields()">
+                            <option value="key" ${(s.auth_type||'key')==='key'?'selected':''}>SSH sleutel</option>
+                            <option value="password" ${s.auth_type==='password'?'selected':''}>Wachtwoord</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="authKeyFields" class="form-group" style="display:${(s.auth_type||'key')==='key'?'block':'none'}">
+                    <label class="form-label">Pad naar SSH sleutel (in container)</label>
+                    <input class="form-input" id="f_keypath" placeholder="/data/ssh_keys/id_rsa" value="${esc(s.key_path||'')}">
+                    <p class="form-hint">Mount je SSH sleutels via Docker volume naar /data/ssh_keys/</p>
+                </div>
+                <div id="authPwFields" class="form-group" style="display:${s.auth_type==='password'?'block':'none'}">
+                    <label class="form-label">Wachtwoord</label>
+                    <input class="form-input" id="f_password" type="password" placeholder="${isEdit ? 'Laat leeg om niet te wijzigen' : 'Wachtwoord'}" value="">
+                </div>
+                <div style="display:flex;gap:0.75rem;margin-top:1.5rem">
+                    <button type="submit" class="btn btn-primary">${isEdit ? 'Opslaan' : 'Toevoegen'}</button>
+                    <button type="button" class="btn btn-ghost" onclick="testConnection()">Test verbinding</button>
+                    ${isEdit ? `<button type="button" class="btn btn-ghost" onclick="settingsSection='servers';renderSettings()">Annuleren</button>` : ''}
+                </div>
+                <div id="testResult"></div>
+            </form>`;
+    }
+
+    function toggleAuthFields() {
+        const auth = document.getElementById('f_auth').value;
+        document.getElementById('authKeyFields').style.display = auth === 'key' ? 'block' : 'none';
+        document.getElementById('authPwFields').style.display = auth === 'password' ? 'block' : 'none';
+    }
+
+    async function testConnection() {
+        const data = {
+            host: document.getElementById('f_host').value,
+            port: parseInt(document.getElementById('f_port').value) || 22,
+            user: document.getElementById('f_user').value || 'root',
+            auth_type: document.getElementById('f_auth').value,
+        };
+        if (data.auth_type === 'password') data.password = document.getElementById('f_password').value;
+        if (data.auth_type === 'key') data.key_path = document.getElementById('f_keypath').value;
+
+        document.getElementById('testResult').innerHTML = '<div class="test-result" style="background:var(--blue-bg);color:var(--blue);border:1px solid rgba(116,185,255,0.3)">Verbinding testen...</div>';
+
+        try {
+            const r = await fetch('/api/test-connection', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+            const res = await r.json();
+            if (res.success) {
+                document.getElementById('testResult').innerHTML = `<div class="test-result success">Verbonden! Hostname: ${esc(res.hostname)} - ${esc(res.os)}</div>`;
+            } else {
+                document.getElementById('testResult').innerHTML = `<div class="test-result fail">Verbinding mislukt: ${esc(res.error)}</div>`;
+            }
+        } catch(e) {
+            document.getElementById('testResult').innerHTML = `<div class="test-result fail">Fout: ${esc(e.message)}</div>`;
+        }
+    }
+
+    async function saveServer(e, editName) {
+        e.preventDefault();
+        const data = {
+            name: document.getElementById('f_name').value,
+            host: document.getElementById('f_host').value,
+            port: parseInt(document.getElementById('f_port').value) || 22,
+            user: document.getElementById('f_user').value || 'root',
+            auth_type: document.getElementById('f_auth').value,
+        };
+        if (data.auth_type === 'password') data.password = document.getElementById('f_password').value;
+        if (data.auth_type === 'key') data.key_path = document.getElementById('f_keypath').value;
+
+        try {
+            let r;
+            if (editName) {
+                r = await fetch(`/api/servers/${encodeURIComponent(editName)}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+            } else {
+                r = await fetch('/api/servers', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+            }
+            const res = await r.json();
+            if (r.ok) {
+                await loadServerConfigs();
+                showToast(editName ? 'Server bijgewerkt' : 'Server toegevoegd');
+                settingsSection = 'servers';
+                renderSettings();
+                refreshAll();
+            } else {
+                showToast(res.error || 'Er ging iets mis');
+            }
+        } catch(e) {
+            showToast('Fout: ' + e.message);
+        }
+    }
+
+    function editServer(name) {
+        const s = serverConfigs.find(x => x.name === name);
+        if (s) { settingsSection = 'add'; renderSettings(); renderSettingsAdd(s); }
+    }
+
+    async function deleteServer(name) {
+        if (!confirm(`Weet je zeker dat je "${name}" wilt verwijderen?`)) return;
+        try {
+            await fetch(`/api/servers/${encodeURIComponent(name)}`, { method: 'DELETE' });
+            await loadServerConfigs();
+            showToast('Server verwijderd');
+            renderSettings();
+        } catch(e) { showToast('Fout: ' + e.message); }
+    }
+
+    function renderSettingsGeneral() {
+        const el = document.getElementById('settingsContent');
+        el.innerHTML = `
+            <h2>Algemene instellingen</h2>
+            <p class="desc">Pas het gedrag van Updatebuntu aan.</p>
+            <div class="form-group">
+                <label class="form-label">Automatische scan interval (seconden)</label>
+                <input class="form-input" id="f_interval" type="number" min="60" step="30" value="${appSettings.scan_interval || 300}">
+                <p class="form-hint">Minimaal 60 seconden. Standaard: 300 (5 minuten).</p>
+            </div>
+            <button class="btn btn-primary" onclick="saveGeneralSettings()" style="margin-top:1rem">Opslaan</button>`;
+    }
+
+    async function saveGeneralSettings() {
+        const interval = Math.max(60, parseInt(document.getElementById('f_interval').value) || 300);
+        try {
+            await fetch('/api/settings', { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ scan_interval: interval }) });
+            appSettings.scan_interval = interval;
+            setupAutoRefresh();
+            showToast('Instellingen opgeslagen');
+        } catch(e) { showToast('Fout: ' + e.message); }
+    }
+
+    function renderSettingsSSH() {
+        const el = document.getElementById('settingsContent');
+        el.innerHTML = `
+            <h2>SSH sleutels</h2>
+            <p class="desc">Mount je SSH sleutels als Docker volume zodat de container erbij kan.</p>
+            <div class="server-card" style="margin-bottom:1rem">
+                <div class="card-body">
+                    <p style="font-size:0.85rem;line-height:1.6">In <code style="background:var(--bg-primary);padding:0.15rem 0.4rem;border-radius:4px">docker-compose.yml</code> mount je je SSH sleutels:</p>
+                    <div class="log-output" style="color:var(--text-primary);margin-top:0.75rem">volumes:
+  - ./ssh_keys:/data/ssh_keys:ro</div>
+                    <p style="font-size:0.85rem;margin-top:1rem;line-height:1.6">Zet je private key (bijv. <code style="background:var(--bg-primary);padding:0.15rem 0.4rem;border-radius:4px">id_rsa</code>) in de <code style="background:var(--bg-primary);padding:0.15rem 0.4rem;border-radius:4px">ssh_keys/</code> map naast je docker-compose.yml.</p>
+                    <p style="font-size:0.85rem;margin-top:0.5rem;line-height:1.6">Op je Ubuntu servers, voeg de public key toe aan <code style="background:var(--bg-primary);padding:0.15rem 0.4rem;border-radius:4px">~/.ssh/authorized_keys</code>.</p>
+                </div>
+            </div>`;
+    }
+
+    /* ===== UPDATE ACTIONS ===== */
+    function confirmUpdate(name, secOnly) {
+        const label = secOnly ? 'security updates' : 'alle updates';
+        document.getElementById('modal').style.display = '';
+        document.getElementById('modal').innerHTML = `
+            <div class="modal-overlay" onclick="closeModal()">
+                <div class="modal" onclick="event.stopPropagation()">
+                    <h2>Updates installeren</h2>
+                    <p class="desc">Weet je zeker dat je <strong>${label}</strong> wilt installeren op <strong>${esc(name)}</strong>?</p>
+                    <div id="updateLog" style="display:none"></div>
+                    <div class="modal-actions" id="modalActions">
+                        <button class="btn btn-ghost" onclick="closeModal()">Annuleren</button>
+                        <button class="btn btn-primary" onclick="doUpdate('${escAttr(name)}',${secOnly})">Installeren</button>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    function confirmUpdateAll() {
+        const wu = servers.filter(s => s.pending_updates > 0);
+        document.getElementById('modal').style.display = '';
+        document.getElementById('modal').innerHTML = `
+            <div class="modal-overlay" onclick="closeModal()">
+                <div class="modal" onclick="event.stopPropagation()">
+                    <h2>Alle servers updaten</h2>
+                    <p class="desc">Dit installeert updates op <strong>${wu.length} server(s)</strong>: ${wu.map(s => esc(s.name)).join(', ')}.</p>
+                    <div id="updateLog" style="display:none"></div>
+                    <div class="modal-actions" id="modalActions">
+                        <button class="btn btn-ghost" onclick="closeModal()">Annuleren</button>
+                        <button class="btn btn-primary" onclick="doUpdateAll()">Alles updaten</button>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    async function doUpdate(name, secOnly) {
+        const log = document.getElementById('updateLog');
+        const actions = document.getElementById('modalActions');
+        log.style.display = 'block';
+        log.innerHTML = '<div class="log-output">Bezig met updaten...</div>';
+        actions.innerHTML = '';
+        try {
+            const r = await fetch(`/api/update/${encodeURIComponent(name)}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({security_only:secOnly}) });
+            const d = await r.json();
+            log.innerHTML = `<div class="log-output">${esc(d.result)}</div>`;
+        } catch(e) {
+            log.innerHTML = `<div class="log-output" style="color:var(--red)">${esc(e.message)}</div>`;
+        }
+        actions.innerHTML = '<button class="btn btn-primary" onclick="closeModal();refreshAll()">Sluiten &amp; Rescan</button>';
+    }
+
+    async function doUpdateAll() {
+        const wu = servers.filter(s => s.pending_updates > 0);
+        const log = document.getElementById('updateLog');
+        const actions = document.getElementById('modalActions');
+        log.style.display = 'block'; actions.innerHTML = '';
+        let out = '';
+        for (const s of wu) {
+            out += `=== ${s.name} ===\nBezig...\n`;
+            log.innerHTML = `<div class="log-output">${esc(out)}</div>`;
+            try {
+                const r = await fetch(`/api/update/${encodeURIComponent(s.name)}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({security_only:false}) });
+                const d = await r.json();
+                out += d.result + '\n\n';
+            } catch(e) { out += `FOUT: ${e.message}\n\n`; }
+            log.innerHTML = `<div class="log-output">${esc(out)}</div>`;
+        }
+        actions.innerHTML = '<button class="btn btn-primary" onclick="closeModal();refreshAll()">Sluiten &amp; Rescan</button>';
+    }
+
+    async function rescan(name) {
+        showToast(`${name} wordt gescand...`);
+        try {
+            const r = await fetch(`/api/scan/${encodeURIComponent(name)}`);
+            const d = await r.json();
+            const i = servers.findIndex(s => s.name === name);
+            if (i >= 0) servers[i] = d;
+            renderPage();
+            showToast(`${name} gescand`);
+        } catch(e) { showToast(`Fout: ${e.message}`); }
+    }
+
+    function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function esc(s) { if (!s) return ''; const d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
+    function escAttr(s) { return esc(s).replace(/'/g, '&#39;'); }
+
+    init();
+    </script>
+</body>
+</html>

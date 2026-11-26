@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+ssh_keys/
+*.pem
+*.key
+.DS_Store
+data/

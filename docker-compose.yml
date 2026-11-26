@@ -1,0 +1,18 @@
+services:
+  updatebuntu:
+    build: .
+    container_name: updatebuntu
+    restart: unless-stopped
+    ports:
+      - "8080:5000"
+    volumes:
+      - updatebuntu_data:/data
+      - ./ssh_keys:/data/ssh_keys:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  updatebuntu_data:
